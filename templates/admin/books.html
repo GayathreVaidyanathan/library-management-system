@@ -1,0 +1,50 @@
+{% extends "base.html" %}
+{% block title %}Manage Books{% endblock %}
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <h4 class="fw-bold mb-0">All Books</h4>
+    <a href="{{ url_for('add_book') }}" class="btn btn-primary"><i class="bi bi-plus-circle me-2"></i>Add Book</a>
+</div>
+<div class="card border-0 shadow-sm">
+    <div class="card-body p-0">
+        <table class="table table-hover mb-0">
+            <thead class="table-light">
+                <tr>
+                    <th>Cover</th><th>Title</th><th>Author</th><th>Genre</th><th>ISBN</th>
+                    <th>Copies</th><th>Available</th><th>eBook</th><th>Action</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for book in books %}
+                <tr>
+                    <td>
+                        {% if book[7] %}
+                            <img src="{{ url_for('serve_cover', filename=book[7]) }}" width="40" height="55" style="object-fit:cover;border-radius:4px">
+                        {% else %}
+                            <div class="bg-secondary text-white d-flex align-items-center justify-content-center" style="width:40px;height:55px;border-radius:4px;font-size:10px">No img</div>
+                        {% endif %}
+                    </td>
+                    <td>{{ book[1] }}</td>
+                    <td>{{ book[2] }}</td>
+                    <td>{{ book[3] }}</td>
+                    <td>{{ book[4] }}</td>
+                    <td>{{ book[5] }}</td>
+                    <td><span class="badge bg-{{ 'success' if book[6] > 0 else 'danger' }}">{{ book[6] }}</span></td>
+                    <td>
+                        {% if book[8] %}
+                            <a href="{{ url_for('serve_ebook', filename=book[8]) }}" class="btn btn-sm btn-outline-primary" target="_blank"><i class="bi bi-file-pdf"></i></a>
+                        {% else %}-{% endif %}
+                    </td>
+                    <td>
+                        <a href="{{ url_for('edit_book', book_id=book[0]) }}" class="btn btn-sm btn-outline-warning me-1"><i class="bi bi-pencil"></i></a>
+                        <a href="{{ url_for('delete_book', book_id=book[0]) }}" class="btn btn-sm btn-outline-danger" onclick="return confirm('Delete this book?')"><i class="bi bi-trash"></i></a>
+                    </td>
+                </tr>
+                {% else %}
+                <tr><td colspan="9" class="text-center text-muted py-4">No books added yet.</td></tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endblock %}

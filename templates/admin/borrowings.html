@@ -1,0 +1,39 @@
+{% extends "base.html" %}
+{% block title %}Borrowings{% endblock %}
+{% block content %}
+<h4 class="fw-bold mb-4">All Borrowings</h4>
+<div class="card border-0 shadow-sm">
+    <div class="card-body p-0">
+        <table class="table table-hover mb-0">
+            <thead class="table-light">
+                <tr><th>ID</th><th>Student</th><th>Book</th><th>Borrowed</th><th>Due</th><th>Returned</th><th>Status</th><th>Fine</th><th>Action</th></tr>
+            </thead>
+            <tbody>
+                {% for b in borrowings %}
+                <tr>
+                    <td>{{ b[0] }}</td>
+                    <td>{{ b[1] }}</td>
+                    <td>{{ b[2] }}</td>
+                    <td>{{ b[3].strftime('%d %b %Y') if b[3] else '-' }}</td>
+                    <td>{{ b[4].strftime('%d %b %Y') if b[4] else '-' }}</td>
+                    <td>{{ b[5].strftime('%d %b %Y') if b[5] else '-' }}</td>
+                    <td>
+                        <span class="badge bg-{{ 'success' if b[6]=='returned' else 'warning' if b[6]=='active' else 'danger' }}">
+                            {{ b[6]|capitalize }}
+                        </span>
+                    </td>
+                    <td>{% if b[7] %}₹{{ b[7] }}{% else %}-{% endif %}</td>
+                    <td>
+                        {% if b[6] == 'active' %}
+                            <a href="{{ url_for('return_book', borrow_id=b[0]) }}" class="btn btn-sm btn-success">Return</a>
+                        {% endif %}
+                    </td>
+                </tr>
+                {% else %}
+                <tr><td colspan="9" class="text-center text-muted py-4">No borrowings yet.</td></tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endblock %}

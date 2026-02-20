@@ -1,0 +1,486 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}LibraryMS{% endblock %}</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.10.5/font/bootstrap-icons.css" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,700;1,400&family=Crimson+Pro:wght@300;400;500&display=swap" rel="stylesheet">
+    <style>
+        /* ── DARK THEME ── */
+        [data-theme="dark"] {
+            --bg: #0d0d0f;
+            --bg2: #13131a;
+            --bg3: #1a1a26;
+            --border: #2a2a3d;
+            --accent: #c9a96e;
+            --accent2: #8b6f47;
+            --text: #e8e0d0;
+            --muted: #7a7590;
+            --danger: #e05c5c;
+            --success: #5cb88a;
+            --shadow: rgba(0,0,0,0.4);
+            --table-hover: #1a1a26;
+        }
+
+        /* ── LIGHT THEME ── */
+        [data-theme="light"] {
+            --bg: #f5f0e8;
+            --bg2: #ffffff;
+            --bg3: #f0ebe0;
+            --border: #ddd5c0;
+            --accent: #8b6f47;
+            --accent2: #c9a96e;
+            --text: #2c2010;
+            --muted: #7a6a55;
+            --danger: #c0392b;
+            --success: #27704a;
+            --shadow: rgba(0,0,0,0.1);
+            --table-hover: #f7f2e8;
+        }
+
+        * { box-sizing: border-box; transition: background-color 0.3s, color 0.2s, border-color 0.2s; }
+
+        body {
+            background-color: var(--bg);
+            color: var(--text);
+            font-family: 'Crimson Pro', Georgia, serif;
+            font-size: 1.05rem;
+            min-height: 100vh;
+        }
+
+        .sidebar {
+            width: 240px;
+            min-height: 100vh;
+            background: var(--bg2);
+            border-right: 1px solid var(--border);
+            position: fixed;
+            top: 0; left: 0;
+            z-index: 200;
+        }
+
+        .sidebar-brand {
+            padding: 28px 24px 20px;
+            border-bottom: 1px solid var(--border);
+            margin-bottom: 12px;
+        }
+
+        .sidebar-brand .brand-title {
+            font-family: 'Playfair Display', serif;
+            font-size: 1.4rem;
+            color: var(--accent);
+            letter-spacing: 0.5px;
+            display: block;
+        }
+
+        .sidebar-brand .brand-sub {
+            font-size: 0.72rem;
+            color: var(--muted);
+            letter-spacing: 2px;
+            text-transform: uppercase;
+        }
+
+        .sidebar a {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            padding: 11px 24px;
+            color: var(--muted);
+            text-decoration: none;
+            font-size: 0.92rem;
+            letter-spacing: 0.3px;
+            border-left: 3px solid transparent;
+        }
+
+        .sidebar a:hover {
+            color: var(--text);
+            background: var(--bg3);
+            border-left-color: var(--accent);
+        }
+
+        .sidebar a i { font-size: 1rem; width: 18px; }
+
+        .nav-section {
+            font-size: 0.65rem;
+            letter-spacing: 2.5px;
+            text-transform: uppercase;
+            color: var(--muted);
+            padding: 16px 24px 6px;
+        }
+
+        .sidebar-logout {
+            position: absolute;
+            bottom: 0; left: 0; right: 0;
+            padding: 16px 24px;
+            border-top: 1px solid var(--border);
+        }
+
+        .sidebar-logout a {
+            color: var(--danger) !important;
+            border: none !important;
+            padding: 0 !important;
+            font-size: 0.88rem;
+        }
+
+        .topbar {
+            margin-left: 240px;
+            background: var(--bg2);
+            border-bottom: 1px solid var(--border);
+            padding: 14px 32px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            position: sticky;
+            top: 0;
+            z-index: 100;
+        }
+
+        .topbar .welcome {
+            font-family: 'Playfair Display', serif;
+            font-size: 1rem;
+            color: var(--muted);
+        }
+
+        .topbar .welcome span { color: var(--text); }
+
+        .role-badge {
+            background: transparent;
+            color: var(--accent);
+            border: 1px solid var(--accent);
+            font-size: 0.68rem;
+            letter-spacing: 2px;
+            text-transform: uppercase;
+            padding: 3px 10px;
+            border-radius: 20px;
+        }
+
+        /* Theme toggle button */
+        .theme-toggle {
+            background: var(--bg3);
+            border: 1px solid var(--border);
+            color: var(--muted);
+            border-radius: 20px;
+            padding: 5px 12px;
+            cursor: pointer;
+            font-size: 1rem;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            font-family: 'Crimson Pro', serif;
+            font-size: 0.82rem;
+            letter-spacing: 0.5px;
+            transition: all 0.2s;
+        }
+
+        .theme-toggle:hover {
+            border-color: var(--accent);
+            color: var(--accent);
+        }
+
+        .main-content {
+            margin-left: 240px;
+            padding: 36px 40px;
+        }
+
+        /* Cards */
+        .card {
+            background: var(--bg2) !important;
+            border: 1px solid var(--border) !important;
+            border-radius: 8px !important;
+            color: var(--text) !important;
+        }
+
+        .stat-card {
+            background: var(--bg3) !important;
+            border: 1px solid var(--border) !important;
+            border-radius: 10px;
+            padding: 20px 24px;
+            transition: transform 0.2s;
+        }
+
+        .stat-card:hover { transform: translateY(-2px); }
+
+        .stat-num {
+            font-family: 'Playfair Display', serif;
+            font-size: 2.4rem;
+            font-weight: 700;
+            line-height: 1;
+            margin-bottom: 4px;
+        }
+
+        .stat-label {
+            font-size: 0.78rem;
+            letter-spacing: 1.5px;
+            text-transform: uppercase;
+            color: var(--muted);
+        }
+
+        /* Buttons */
+        .btn-primary {
+            background: var(--accent) !important;
+            border-color: var(--accent) !important;
+            color: #fff !important;
+            font-weight: 600;
+            border-radius: 6px;
+        }
+
+        .btn-primary:hover { opacity: 0.9; }
+
+        .btn-outline-primary {
+            border-color: var(--accent) !important;
+            color: var(--accent) !important;
+            border-radius: 6px;
+        }
+
+        .btn-outline-primary:hover {
+            background: var(--accent) !important;
+            color: #fff !important;
+        }
+
+        .btn-outline-secondary {
+            border-color: var(--border) !important;
+            color: var(--muted) !important;
+            border-radius: 6px;
+        }
+
+        .btn-outline-secondary:hover {
+            background: var(--bg3) !important;
+            color: var(--text) !important;
+        }
+
+        .btn-outline-danger {
+            border-color: var(--danger) !important;
+            color: var(--danger) !important;
+            border-radius: 6px;
+        }
+
+        .btn-outline-danger:hover { background: var(--danger) !important; color: #fff !important; }
+        .btn-outline-warning { border-color: var(--accent) !important; color: var(--accent) !important; border-radius: 6px; }
+        .btn-danger { background: var(--danger) !important; border-color: var(--danger) !important; color: #fff !important; }
+        .btn-secondary { background: var(--bg3) !important; border-color: var(--border) !important; color: var(--muted) !important; }
+
+        /* Tables */
+        .table { color: var(--text) !important; }
+        .table thead th {
+            background: var(--bg3) !important;
+            color: var(--muted) !important;
+            font-size: 0.72rem;
+            letter-spacing: 1.5px;
+            text-transform: uppercase;
+            border-color: var(--border) !important;
+            font-weight: 500;
+        }
+        .table td { border-color: var(--border) !important; vertical-align: middle; }
+        .table-hover tbody tr:hover { background: var(--table-hover) !important; }
+
+        /* Forms */
+        .form-control, .form-select {
+            background: var(--bg3) !important;
+            border-color: var(--border) !important;
+            color: var(--text) !important;
+            border-radius: 6px;
+        }
+        .form-control:focus, .form-select:focus {
+            border-color: var(--accent) !important;
+            box-shadow: 0 0 0 0.2rem rgba(201,169,110,0.15) !important;
+        }
+        .form-control::placeholder { color: var(--muted) !important; }
+        .form-label {
+            color: var(--muted);
+            font-size: 0.8rem;
+            letter-spacing: 1px;
+            text-transform: uppercase;
+            margin-bottom: 6px;
+        }
+
+        /* Badges */
+        .badge { font-family: 'Crimson Pro', serif; font-size: 0.78rem; }
+        .bg-secondary { background: var(--bg3) !important; color: var(--muted) !important; border: 1px solid var(--border); }
+        .bg-success { background: rgba(92,184,138,0.15) !important; color: var(--success) !important; border: 1px solid var(--success); }
+        .bg-danger { background: rgba(224,92,92,0.15) !important; color: var(--danger) !important; border: 1px solid var(--danger); }
+        .bg-primary { background: rgba(201,169,110,0.15) !important; color: var(--accent) !important; border: 1px solid var(--accent); }
+        .bg-warning { background: rgba(201,169,110,0.15) !important; color: var(--accent) !important; border: 1px solid var(--accent); }
+
+        /* Alerts */
+        .alert { background: var(--bg3) !important; border-color: var(--border) !important; color: var(--text) !important; border-radius: 8px; }
+        .alert-danger { border-color: var(--danger) !important; color: var(--danger) !important; }
+        .alert-success { border-color: var(--success) !important; color: var(--success) !important; }
+        .alert-info { border-color: var(--accent2) !important; color: var(--accent) !important; }
+        .alert-warning { border-color: var(--accent2) !important; color: var(--accent) !important; }
+
+        /* Modals */
+        .modal-content { background: var(--bg2) !important; border: 1px solid var(--border) !important; color: var(--text) !important; }
+        .modal-header { border-bottom: 1px solid var(--border) !important; }
+        .modal-footer { border-top: 1px solid var(--border) !important; }
+        .btn-close { filter: var(--btn-close-filter, none); }
+        [data-theme="dark"] .btn-close { filter: invert(1); }
+
+        /* Page title */
+        .page-title {
+            font-family: 'Playfair Display', serif;
+            font-size: 1.8rem;
+            color: var(--text);
+            margin-bottom: 8px;
+        }
+        .page-divider {
+            height: 1px;
+            background: linear-gradient(to right, var(--accent), transparent);
+            margin-bottom: 28px;
+            width: 80px;
+        }
+
+        /* Auth */
+        .auth-wrap {
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: var(--bg);
+        }
+        .auth-card {
+            background: var(--bg2);
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            padding: 48px 40px;
+            width: 100%;
+            max-width: 420px;
+        }
+        .auth-logo {
+            font-family: 'Playfair Display', serif;
+            font-size: 2rem;
+            color: var(--accent);
+            text-align: center;
+            margin-bottom: 6px;
+        }
+        .auth-tagline {
+            text-align: center;
+            color: var(--muted);
+            font-size: 0.82rem;
+            letter-spacing: 2px;
+            text-transform: uppercase;
+            margin-bottom: 32px;
+        }
+
+        /* Scrollbar */
+        ::-webkit-scrollbar { width: 6px; }
+        ::-webkit-scrollbar-track { background: var(--bg); }
+        ::-webkit-scrollbar-thumb { background: var(--border); border-radius: 3px; }
+
+        /* Loading overlay */
+        #loadingOverlay {
+            display: none;
+            position: fixed;
+            top: 0; left: 0;
+            width: 100%; height: 100%;
+            background: rgba(0,0,0,0.7);
+            z-index: 9999;
+            justify-content: center;
+            align-items: center;
+            backdrop-filter: blur(4px);
+        }
+        .loading-inner { text-align: center; color: var(--accent); }
+        .loading-inner .spinner-border { color: var(--accent) !important; width: 3rem; height: 3rem; }
+    </style>
+</head>
+<body>
+
+{% if current_user.is_authenticated %}
+<div class="sidebar">
+    <div class="sidebar-brand">
+        <span class="brand-title"><i class="bi bi-book-half me-2"></i>LibraryMS</span>
+        <span class="brand-sub">Digital Library</span>
+    </div>
+
+    {% if current_user.role == 'admin' %}
+        <div class="nav-section">Management</div>
+        <a href="{{ url_for('admin_dashboard') }}"><i class="bi bi-speedometer2"></i>Dashboard</a>
+        <a href="{{ url_for('admin_books') }}"><i class="bi bi-journals"></i>Books</a>
+        <a href="{{ url_for('add_book') }}"><i class="bi bi-plus-circle"></i>Add Book</a>
+        <a href="{{ url_for('admin_borrowings') }}"><i class="bi bi-arrow-left-right"></i>Borrowings</a>
+        <div class="nav-section">Administration</div>
+        <a href="{{ url_for('admin_users') }}"><i class="bi bi-people"></i>Users</a>
+        <a href="{{ url_for('admin_fines') }}"><i class="bi bi-cash-coin"></i>Fines</a>
+    {% else %}
+        <div class="nav-section">My Library</div>
+        <a href="{{ url_for('student_dashboard') }}"><i class="bi bi-house"></i>Dashboard</a>
+        <a href="{{ url_for('browse_books') }}"><i class="bi bi-search"></i>Browse Books</a>
+        <a href="{{ url_for('borrow_history') }}"><i class="bi bi-clock-history"></i>My History</a>
+        <a href="{{ url_for('student_profile') }}"><i class="bi bi-person"></i>My Profile</a>
+    {% endif %}
+
+    <div class="sidebar-logout">
+        <a href="{{ url_for('logout') }}"><i class="bi bi-box-arrow-left me-2"></i>Logout</a>
+    </div>
+</div>
+
+<div class="topbar">
+    <div class="welcome">Welcome back, <span>{{ current_user.name }}</span></div>
+    <div class="d-flex align-items-center gap-3">
+        <button class="theme-toggle" onclick="toggleTheme()" id="themeBtn">
+            <i class="bi bi-sun" id="themeIcon"></i>
+            <span id="themeLabel">Light</span>
+        </button>
+        <span class="role-badge">{{ current_user.role }}</span>
+    </div>
+</div>
+{% endif %}
+
+<div class="{% if current_user.is_authenticated %}main-content{% else %}auth-wrap{% endif %}">
+    {% with messages = get_flashed_messages(with_categories=true) %}
+        {% if messages %}
+            {% for cat, msg in messages %}
+                <div class="alert alert-{{ cat }} alert-dismissible fade show mb-4" role="alert">
+                    {{ msg }}<button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+                </div>
+            {% endfor %}
+        {% endif %}
+    {% endwith %}
+    {% block content %}{% endblock %}
+</div>
+
+<div id="loadingOverlay">
+    <div class="loading-inner">
+        <div class="spinner-border mb-3"></div>
+        <div style="font-family:'Playfair Display',serif;font-size:1.1rem">Uploading to Library...</div>
+        <div style="font-size:0.8rem;opacity:0.6;margin-top:4px">This may take a moment</div>
+    </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+<script>
+    // Theme persistence
+    function applyTheme(theme) {
+        document.documentElement.setAttribute('data-theme', theme);
+        localStorage.setItem('lms-theme', theme);
+        const icon = document.getElementById('themeIcon');
+        const label = document.getElementById('themeLabel');
+        if (icon && label) {
+            if (theme === 'dark') {
+                icon.className = 'bi bi-sun';
+                label.textContent = 'Light';
+            } else {
+                icon.className = 'bi bi-moon';
+                label.textContent = 'Dark';
+            }
+        }
+    }
+
+    function toggleTheme() {
+        const current = document.documentElement.getAttribute('data-theme');
+        applyTheme(current === 'dark' ? 'light' : 'dark');
+    }
+
+    // Apply saved theme on load
+    const saved = localStorage.getItem('lms-theme') || 'dark';
+    applyTheme(saved);
+
+    // Upload loading overlay
+    document.querySelectorAll('form[enctype="multipart/form-data"]').forEach(form => {
+        form.addEventListener('submit', () => {
+            document.getElementById('loadingOverlay').style.display = 'flex';
+        });
+    });
+</script>
+</body>
+</html>

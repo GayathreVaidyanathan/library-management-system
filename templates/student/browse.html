@@ -1,0 +1,68 @@
+{% extends "base.html" %}
+{% block title %}Browse Books{% endblock %}
+{% block content %}
+<h4 class="fw-bold mb-4">Browse Books</h4>
+<form method="GET" class="mb-4">
+    <div class="row g-2">
+        <div class="col-md-6">
+            <input type="text" name="search" class="form-control" placeholder="Search by title or author..." value="{{ search }}">
+        </div>
+        <div class="col-md-3">
+            <select name="genre" class="form-select">
+                <option value="">All Genres</option>
+                {% for g in genres %}
+                <option value="{{ g }}" {{ 'selected' if g == selected_genre }}>{{ g }}</option>
+                {% endfor %}
+            </select>
+        </div>
+        <div class="col-md-3 d-flex gap-2">
+            <button class="btn btn-primary w-100" type="submit"><i class="bi bi-search"></i> Search</button>
+            {% if search or selected_genre %}
+            <a href="{{ url_for('browse_books') }}" class="btn btn-outline-secondary">Clear</a>
+            {% endif %}
+        </div>
+    </div>
+</form>
+
+<div class="row g-4">
+    {% for book in books %}
+    <div class="col-md-3">
+        <div class="card border-0 shadow-sm h-100">
+            {% if book[7] %}
+                <img src="{{ url_for('serve_cover', filename=book[7]) }}" class="card-img-top" style="height:180px;object-fit:cover">
+            {% else %}
+                <div class="bg-light d-flex align-items-center justify-content-center" style="height:180px">
+                    <i class="bi bi-book fs-1 text-muted"></i>
+                </div>
+            {% endif %}
+            <div class="card-body">
+                <h6 class="fw-bold mb-1">
+                    <a href="{{ url_for('book_detail', book_id=book[0]) }}" class="text-dark text-decoration-none">{{ book[1] }}</a>
+                </h6>
+                <p class="text-muted small mb-1">{{ book[2] }}</p>
+                <span class="badge bg-secondary mb-2">{{ book[3] or 'Uncategorized' }}</span>
+                <div class="d-flex justify-content-between align-items-center mt-2">
+                    <span class="small text-{{ 'success' if book[6] > 0 else 'danger' }}">
+                        {{ book[6] }} available
+                    </span>
+                    {% if book[8] %}<i class="bi bi-file-pdf text-primary"></i>{% endif %}
+                </div>
+            </div>
+            <div class="card-footer bg-white border-0 pb-3 d-flex gap-2">
+                <a href="{{ url_for('book_detail', book_id=book[0]) }}" class="btn btn-outline-secondary btn-sm">Details</a>
+                {% if book[6] > 0 %}
+                    <a href="{{ url_for('borrow_book', book_id=book[0]) }}" class="btn btn-primary btn-sm flex-grow-1" onclick="return confirm('Borrow this book for 14 days?')">Borrow</a>
+                {% else %}
+                    <button class="btn btn-secondary btn-sm flex-grow-1" disabled>Unavailable</button>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+    {% else %}
+    <div class="col-12 text-center text-muted py-5">
+        <i class="bi bi-search fs-1"></i>
+        <p class="mt-2">No books found.</p>
+    </div>
+    {% endfor %}
+</div>
+{% endblock %}

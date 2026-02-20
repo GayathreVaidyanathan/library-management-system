@@ -1,0 +1,100 @@
+{% extends "base.html" %}
+{% block title %}My Profile{% endblock %}
+{% block content %}
+<div class="page-title">My Profile</div>
+<div class="page-divider"></div>
+
+<div class="row g-4">
+    <!-- Profile Info -->
+    <div class="col-md-4">
+        <div class="card p-4 text-center">
+            <div style="width:80px;height:80px;border-radius:50%;background:var(--bg3);border:2px solid var(--accent);display:flex;align-items:center;justify-content:center;margin:0 auto 16px;">
+                <i class="bi bi-person" style="font-size:2rem;color:var(--accent)"></i>
+            </div>
+            <div style="font-family:'Playfair Display',serif;font-size:1.3rem;color:var(--text)">{{ user.name }}</div>
+            <div style="color:var(--muted);font-size:0.85rem;margin-top:4px">{{ user.email }}</div>
+            <span class="badge bg-primary mt-2">{{ user.role|capitalize }}</span>
+            <div style="color:var(--muted);font-size:0.78rem;margin-top:12px;letter-spacing:1px">
+                Member since {{ user.created_at.strftime('%B %Y') if user.created_at else 'N/A' }}
+            </div>
+        </div>
+
+        <!-- Stats -->
+        <div class="card p-4 mt-3">
+            <div style="font-family:'Playfair Display',serif;color:var(--accent);margin-bottom:16px">Reading Stats</div>
+            <div class="d-flex justify-content-between mb-3">
+                <span style="color:var(--muted);font-size:0.9rem">Total Borrowed</span>
+                <span style="font-family:'Playfair Display',serif;font-size:1.2rem;color:var(--text)">{{ total_borrowed }}</span>
+            </div>
+            <div class="d-flex justify-content-between mb-3">
+                <span style="color:var(--muted);font-size:0.9rem">Currently Reading</span>
+                <span style="font-family:'Playfair Display',serif;font-size:1.2rem;color:var(--success)">{{ active_count }}</span>
+            </div>
+            <div class="d-flex justify-content-between mb-3">
+                <span style="color:var(--muted);font-size:0.9rem">Reviews Written</span>
+                <span style="font-family:'Playfair Display',serif;font-size:1.2rem;color:var(--accent)">{{ review_count }}</span>
+            </div>
+            <div class="d-flex justify-content-between">
+                <span style="color:var(--muted);font-size:0.9rem">Pending Fines</span>
+                <span style="font-family:'Playfair Display',serif;font-size:1.2rem;color:var(--danger)">₹{{ fines }}</span>
+            </div>
+        </div>
+    </div>
+
+    <!-- Change Password -->
+    <div class="col-md-8">
+        <div class="card p-4">
+            <div style="font-family:'Playfair Display',serif;color:var(--accent);font-size:1.1rem;margin-bottom:20px">
+                <i class="bi bi-shield-lock me-2"></i>Change Password
+            </div>
+            <form method="POST">
+                <input type="hidden" name="action" value="change_password">
+                <div class="mb-3">
+                    <label class="form-label">Current Password</label>
+                    <input type="password" name="old_password" class="form-control" required placeholder="••••••••">
+                </div>
+                <div class="mb-3">
+                    <label class="form-label">New Password</label>
+                    <input type="password" name="new_password" class="form-control" required placeholder="••••••••" minlength="6">
+                </div>
+                <div class="mb-4">
+                    <label class="form-label">Confirm New Password</label>
+                    <input type="password" id="confirmPw" class="form-control" placeholder="••••••••" minlength="6">
+                    <div id="pwMismatch" style="color:var(--danger);font-size:0.82rem;margin-top:4px;display:none">Passwords do not match</div>
+                </div>
+                <button type="submit" class="btn btn-primary" onclick="return checkPw()">
+                    <i class="bi bi-check-circle me-2"></i>Update Password
+                </button>
+            </form>
+        </div>
+
+        <!-- Quick Links -->
+        <div class="card p-4 mt-3">
+            <div style="font-family:'Playfair Display',serif;color:var(--accent);font-size:1.1rem;margin-bottom:16px">
+                <i class="bi bi-lightning me-2"></i>Quick Actions
+            </div>
+            <div class="d-flex gap-2 flex-wrap">
+                <a href="{{ url_for('browse_books') }}" class="btn btn-outline-primary"><i class="bi bi-search me-2"></i>Browse Books</a>
+                <a href="{{ url_for('borrow_history') }}" class="btn btn-outline-secondary"><i class="bi bi-clock-history me-2"></i>My History</a>
+                <a href="{{ url_for('student_dashboard') }}" class="btn btn-outline-secondary"><i class="bi bi-house me-2"></i>Dashboard</a>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+function checkPw() {
+    const newPw = document.querySelector('[name="new_password"]').value;
+    const confirm = document.getElementById('confirmPw').value;
+    if (newPw !== confirm) {
+        document.getElementById('pwMismatch').style.display = 'block';
+        return false;
+    }
+    return true;
+}
+document.getElementById('confirmPw').addEventListener('input', function() {
+    const newPw = document.querySelector('[name="new_password"]').value;
+    document.getElementById('pwMismatch').style.display = this.value && this.value !== newPw ? 'block' : 'none';
+});
+</script>
+{% endblock %}

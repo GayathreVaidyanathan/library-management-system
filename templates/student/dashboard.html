@@ -1,0 +1,195 @@
+{% extends "base.html" %}
+{% block title %}My Dashboard{% endblock %}
+{% block content %}
+<h4 class="fw-bold mb-4">My Dashboard</h4>
+
+{% if fine_total > 0 %}
+<div class="alert alert-danger"><i class="bi bi-exclamation-triangle me-2"></i>You have unpaid fines totalling <strong>₹{{ fine_total }}</strong>. Please pay at the library counter.</div>
+{% endif %}
+
+<!-- Stats Row -->
+<div class="row g-3 mb-4">
+    <div class="col-md-3">
+        <div class="card border-0 shadow-sm p-3 text-center">
+            <div class="fs-2 fw-bold text-primary">{{ total_borrowed }}</div>
+            <div class="text-muted small">Books Borrowed</div>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="card border-0 shadow-sm p-3 text-center">
+            <div class="fs-2 fw-bold text-success">{{ active|length }}</div>
+            <div class="text-muted small">Currently Reading</div>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="card border-0 shadow-sm p-3 text-center">
+            <div class="fs-2 fw-bold text-warning">{{ total_reviews }}</div>
+            <div class="text-muted small">Reviews Written</div>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="card border-0 shadow-sm p-3 text-center">
+            <div class="fs-2 fw-bold text-danger">₹{{ fine_total }}</div>
+            <div class="text-muted small">Pending Fines</div>
+        </div>
+    </div>
+</div>
+
+<h6 class="fw-bold mb-3">Currently Borrowed</h6>
+{% if active %}
+<div class="row g-3 mb-4">
+    {% for b in active %}
+    <div class="col-md-6">
+        <div class="card border-0 shadow-sm p-3">
+            <div class="fw-bold">{{ b[1] }}</div>
+            <div class="text-muted small">{{ b[2] }}</div>
+            <div class="mt-2 d-flex justify-content-between align-items-center">
+                <span class="small">Borrowed: {{ b[3].strftime('%d %b %Y') if b[3] else '-' }}</span>
+                <span class="small text-success">Due: {{ b[4].strftime('%d %b %Y') if b[4] else '-' }}</span>
+            </div>
+            <div class="mt-2 d-flex gap-2">
+                {% if b[6] %}
+                <a href="{{ url_for('serve_ebook', filename=b[6]) }}" class="btn btn-sm btn-outline-primary" target="_blank">
+                    <i class="bi bi-file-pdf me-1"></i>Read eBook
+                </a>
+                {% endif %}
+                <button class="btn btn-sm btn-outline-danger"
+                    onclick="openReturnModal({{ b[0] }}, '{{ b[1]|replace("'", "\\'") }}')">
+                    <i class="bi bi-arrow-return-left me-1"></i>Return
+                </button>
+            </div>
+        </div>
+    </div>
+    {% endfor %}
+</div>
+{% else %}
+<div class="card border-0 shadow-sm p-4 mb-4 text-center">
+    <i class="bi bi-book fs-1 text-muted mb-2"></i>
+    <p class="text-muted mb-3">You have no active borrowings.</p>
+    <a href="{{ url_for('browse_books') }}" class="btn btn-primary mx-auto" style="width:fit-content">
+        <i class="bi bi-search me-2"></i>Browse Books
+    </a>
+</div>
+{% endif %}
+
+<!-- Quick Links -->
+<div class="d-flex gap-2 mb-4">
+    <a href="{{ url_for('browse_books') }}" class="btn btn-primary"><i class="bi bi-search me-2"></i>Browse Books</a>
+    <a href="{{ url_for('borrow_history') }}" class="btn btn-outline-secondary"><i class="bi bi-clock-history me-2"></i>View History</a>
+</div>
+
+<!-- Recently Returned -->
+{% if recent_returned %}
+<h6 class="fw-bold mb-3">Recently Returned</h6>
+<div class="row g-3">
+    {% for r in recent_returned %}
+    <div class="col-md-4">
+        <div class="card border-0 shadow-sm p-3">
+            <div class="fw-bold small">{{ r[0] }}</div>
+            <div class="text-muted small">{{ r[1] }}</div>
+            <div class="d-flex justify-content-between mt-1">
+                <span class="small text-muted">Returned: {{ r[2].strftime('%d %b %Y') if r[2] else '-' }}</span>
+                {% if r[3] > 0 %}
+                <span class="badge bg-danger">Fine: ₹{{ r[3] }}</span>
+                {% else %}
+                <span class="badge bg-success">No Fine</span>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+    {% endfor %}
+</div>
+{% endif %}
+
+<!-- Return + Review Modal -->
+<div class="modal fade" id="returnModal" tabindex="-1">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header border-0">
+                <h5 class="modal-title fw-bold">Return Book</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body">
+                <p>You are returning: <strong id="bookTitle"></strong></p>
+                <hr>
+                <p class="fw-bold mb-2">Would you like to leave a review? <span class="text-muted small fw-normal">(optional)</span></p>
+                <form id="returnForm" method="POST">
+                    <input type="hidden" name="action" id="actionInput" value="return_only">
+                    <div class="mb-3">
+                        <label class="form-label">Rating</label>
+                        <div class="d-flex gap-3 fs-4" id="starContainer">
+                            {% for i in range(1, 6) %}
+                            <i class="bi bi-star text-warning" style="cursor:pointer"
+                               onmouseover="hoverStar({{ i }})"
+                               onmouseout="resetStars()"
+                               onclick="selectStar({{ i }})"
+                               data-star="{{ i }}"></i>
+                            {% endfor %}
+                        </div>
+                        <input type="hidden" name="rating" id="ratingInput" value="0">
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">Review <span class="text-muted small">(optional)</span></label>
+                        <textarea name="review_text" class="form-control" rows="3" maxlength="500" placeholder="Share your thoughts..."></textarea>
+                    </div>
+                    <div class="d-flex gap-2">
+                        <button type="button" class="btn btn-primary flex-grow-1" onclick="submitWithReview()">
+                            <i class="bi bi-arrow-return-left me-1"></i>Return & Submit Review
+                        </button>
+                        <button type="button" class="btn btn-outline-secondary" onclick="skipReview()">
+                            Skip Review
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+let selectedRating = 0;
+let returnModalInstance = null;
+
+function openReturnModal(borrowId, bookTitle) {
+    document.getElementById('bookTitle').textContent = bookTitle;
+    document.getElementById('returnForm').action = '/student/return/' + borrowId;
+    selectedRating = 0;
+    resetStars();
+    document.getElementById('ratingInput').value = 0;
+    document.getElementById('actionInput').value = 'return_only';
+    document.querySelector('textarea[name="review_text"]').value = '';
+    returnModalInstance = new bootstrap.Modal(document.getElementById('returnModal'));
+    returnModalInstance.show();
+}
+
+function hoverStar(n) {
+    document.querySelectorAll('#starContainer i').forEach((star, i) => {
+        star.className = i < n ? 'bi bi-star-fill text-warning' : 'bi bi-star text-warning';
+    });
+}
+
+function resetStars() {
+    document.querySelectorAll('#starContainer i').forEach((star, i) => {
+        star.className = i < selectedRating ? 'bi bi-star-fill text-warning' : 'bi bi-star text-warning';
+    });
+}
+
+function selectStar(n) {
+    selectedRating = n;
+    document.getElementById('ratingInput').value = n;
+    resetStars();
+}
+
+function submitWithReview() {
+    document.getElementById('actionInput').value = 'return_with_review';
+    if (returnModalInstance) returnModalInstance.hide();
+    setTimeout(() => document.getElementById('returnForm').submit(), 300);
+}
+
+function skipReview() {
+    document.getElementById('actionInput').value = 'return_only';
+    if (returnModalInstance) returnModalInstance.hide();
+    setTimeout(() => document.getElementById('returnForm').submit(), 300);
+}
+</script>
+{% endblock %}

@@ -1,0 +1,33 @@
+{% extends "base.html" %}
+{% block title %}Fines{% endblock %}
+{% block content %}
+<h4 class="fw-bold mb-4">Fines</h4>
+<div class="card border-0 shadow-sm">
+    <div class="card-body p-0">
+        <table class="table table-hover mb-0">
+            <thead class="table-light">
+                <tr><th>ID</th><th>Student</th><th>Book</th><th>Amount</th><th>Status</th><th>Date</th><th>Action</th></tr>
+            </thead>
+            <tbody>
+                {% for f in fines %}
+                <tr>
+                    <td>{{ f[0] }}</td>
+                    <td>{{ f[1] }}</td>
+                    <td>{{ f[2] }}</td>
+                    <td>₹{{ f[3] }}</td>
+                    <td><span class="badge bg-{{ 'success' if f[4] else 'danger' }}">{{ 'Paid' if f[4] else 'Unpaid' }}</span></td>
+                    <td>{{ f[5].strftime('%d %b %Y') if f[5] else '-' }}</td>
+                    <td>
+                        {% if not f[4] %}
+                            <a href="{{ url_for('pay_fine', fine_id=f[0]) }}" class="btn btn-sm btn-success">Mark Paid</a>
+                        {% endif %}
+                    </td>
+                </tr>
+                {% else %}
+                <tr><td colspan="7" class="text-center text-muted py-4">No fines recorded.</td></tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endblock %}

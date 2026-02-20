@@ -1,0 +1,136 @@
+{% extends "base.html" %}
+{% block title %}Dashboard — LibraryMS{% endblock %}
+{% block content %}
+<div class="page-title">Dashboard</div>
+<div class="page-divider"></div>
+
+<!-- Stat Cards -->
+<div class="row g-3 mb-4">
+    <div class="col-md-3">
+        <div class="stat-card">
+            <div class="stat-num" style="color:#c9a96e">{{ total_books }}</div>
+            <div class="stat-label">Total Books</div>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="stat-card">
+            <div class="stat-num" style="color:#5cb88a">{{ total_students }}</div>
+            <div class="stat-label">Students</div>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="stat-card">
+            <div class="stat-num" style="color:#7b9ce0">{{ active_borrows }}</div>
+            <div class="stat-label">Active Borrows</div>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="stat-card">
+            <div class="stat-num" style="color:#e05c5c">{{ unpaid_fines }}</div>
+            <div class="stat-label">Unpaid Fines</div>
+        </div>
+    </div>
+</div>
+
+<!-- Quick Actions -->
+<div class="d-flex gap-2 mb-4">
+    <a href="{{ url_for('add_book') }}" class="btn btn-primary"><i class="bi bi-plus-circle me-2"></i>Add Book</a>
+    <a href="{{ url_for('admin_borrowings') }}" class="btn btn-outline-secondary"><i class="bi bi-arrow-left-right me-2"></i>Borrowings</a>
+</div>
+
+<!-- Charts -->
+<div class="row g-4 mb-4">
+    <div class="col-md-8">
+        <div class="card p-4">
+            <div style="font-family:'Playfair Display',serif;font-size:1rem;color:#c9a96e;margin-bottom:16px">Borrowings — Last 30 Days</div>
+            <canvas id="borrowingsChart" height="110"></canvas>
+        </div>
+    </div>
+    <div class="col-md-4">
+        <div class="card p-4">
+            <div style="font-family:'Playfair Display',serif;font-size:1rem;color:#c9a96e;margin-bottom:16px">Books by Genre</div>
+            <canvas id="genreChart"></canvas>
+        </div>
+    </div>
+</div>
+
+<div class="row g-4">
+    <div class="col-md-6">
+        <div class="card p-4">
+            <div style="font-family:'Playfair Display',serif;font-size:1rem;color:#c9a96e;margin-bottom:16px">Top 5 Most Borrowed</div>
+            <canvas id="topBooksChart" height="160"></canvas>
+        </div>
+    </div>
+    <div class="col-md-6">
+        <div class="card p-4">
+            <div style="font-family:'Playfair Display',serif;font-size:1rem;color:#c9a96e;margin-bottom:16px">Top Rated Books</div>
+            <canvas id="ratingsChart" height="160"></canvas>
+        </div>
+    </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<script>
+Chart.defaults.color = '#7a7590';
+Chart.defaults.borderColor = '#2a2a3d';
+
+const borrowingDates = {{ borrow_dates | tojson }};
+const borrowingCounts = {{ borrow_counts | tojson }};
+const genreLabels = {{ genre_labels | tojson }};
+const genreCounts = {{ genre_counts | tojson }};
+const topBookLabels = {{ top_book_labels | tojson }};
+const topBookCounts = {{ top_book_counts | tojson }};
+const ratingLabels = {{ rating_labels | tojson }};
+const ratingValues = {{ rating_values | tojson }};
+
+const palette = ['#c9a96e','#5cb88a','#7b9ce0','#e05c5c','#b07ae0','#e09c5c'];
+
+new Chart(document.getElementById('borrowingsChart'), {
+    type: 'line',
+    data: {
+        labels: borrowingDates,
+        datasets: [{
+            data: borrowingCounts,
+            borderColor: '#c9a96e',
+            backgroundColor: 'rgba(201,169,110,0.08)',
+            fill: true,
+            tension: 0.4,
+            pointBackgroundColor: '#c9a96e',
+            pointRadius: 4
+        }]
+    },
+    options: { plugins: { legend: { display: false } }, scales: { y: { beginAtZero: true, ticks: { stepSize: 1 } } } }
+});
+
+new Chart(document.getElementById('genreChart'), {
+    type: 'doughnut',
+    data: {
+        labels: genreLabels,
+        datasets: [{ data: genreCounts, backgroundColor: palette, borderWidth: 0 }]
+    },
+    options: { plugins: { legend: { position: 'bottom', labels: { font: { size: 11 }, padding: 12 } } }, cutout: '65%' }
+});
+
+new Chart(document.getElementById('topBooksChart'), {
+    type: 'bar',
+    data: {
+        labels: topBookLabels,
+        datasets: [{ data: topBookCounts, backgroundColor: palette, borderRadius: 4, borderSkipped: false }]
+    },
+    options: { plugins: { legend: { display: false } }, scales: { y: { beginAtZero: true, ticks: { stepSize: 1 } } } }
+});
+
+new Chart(document.getElementById('ratingsChart'), {
+    type: 'bar',
+    data: {
+        labels: ratingLabels,
+        datasets: [{ data: ratingValues, backgroundColor: '#c9a96e', borderRadius: 4, borderSkipped: false }]
+    },
+    options: {
+        indexAxis: 'y',
+        plugins: { legend: { display: false } },
+        scales: { x: { beginAtZero: true, max: 5 } }
+    }
+});
+</script>
+{% endblock %}
